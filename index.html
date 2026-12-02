@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Календар подій АУБ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500&display=swap">
+<style>
+/* Layout: dark-green hero in the edu.aub.org.ua manner, then a week-by-week timeline of event cards with a date block on the left. */
+:root {
+  --bg: #f1f5f2;
+  --surface: #ffffff;
+  --surface-2: #e4ece6;
+  --fg: #16241b;
+  --muted: #4f6356;
+  --line: #cfdcd3;
+  --accent: #2f6536;
+  --accent-strong: #234d29;
+  --accent-soft: #d6f0d6;
+  --mint: #1f7a63;
+  --hero-bg: #0b1f17;
+  --hero-fg: #ffffff;
+  --hero-muted: rgba(255,255,255,.76);
+  --hero-eyebrow: #62c734;
+  --free: #1f7a63;
+  --paid: #8a5a12;
+  --invite: #4b4f9e;
+  --font: "Roboto", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c1c1c; --surface: #212121; --surface-2: #29302b; --fg: #ffffff; --muted: rgba(255,255,255,.72);
+    --line: rgba(255,255,255,.1); --accent: #50874d; --accent-strong: #62a35e; --accent-soft: rgba(181,240,209,.12);
+    --mint: #b5f0d1; --free: #b5f0d1; --paid: #f2c879; --invite: #c3c6ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c1c1c; --surface: #212121; --surface-2: #29302b; --fg: #ffffff; --muted: rgba(255,255,255,.72);
+  --line: rgba(255,255,255,.1); --accent: #50874d; --accent-strong: #62a35e; --accent-soft: rgba(181,240,209,.12);
+  --mint: #b5f0d1; --free: #b5f0d1; --paid: #f2c879; --invite: #c3c6ff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.55; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--hero-eyebrow); outline-offset: 2px; border-radius: 6px; }
+
+/* Hero */
+.hero { background: radial-gradient(120% 140% at 85% 0%, #1d4a30 0%, var(--hero-bg) 55%); color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand svg { flex: none; }
+.brand b { display: block; font-size: 15px; letter-spacing: .06em; font-weight: 700; line-height: 1.1; }
+.brand small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.pill-link { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #50874d; border-radius: 12px; padding: 10px 16px; text-decoration: none; white-space: nowrap; }
+.pill-link:hover { background: #2f6536; }
+.hero-body { padding-block: 48px 40px; display: grid; gap: 18px; }
+.eyebrow { color: var(--hero-eyebrow); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+.hero h1 { font-size: clamp(30px, 5.4vw, 46px); line-height: 1.12; margin: 0; font-weight: 700; text-wrap: balance; max-width: 18ch; }
+.hero p.lead { color: var(--hero-muted); margin: 0; max-width: 60ch; font-size: 17px; }
+.status { margin-top: 10px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 18px 20px;
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.status div { min-width: 0; }
+.status dt { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #b5f0d1; }
+.status dd { margin: 4px 0 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .status { grid-template-columns: 1fr; gap: 10px; } }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; padding-block: 26px 8px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.group > span { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.chip-btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.chip-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.count { margin-left: auto; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Timeline */
+main { padding-block: 8px 56px; }
+.week { margin-top: 30px; }
+.week h2 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 12px; display: flex; gap: 12px; align-items: center; }
+.week h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.cards { display: grid; gap: 14px; }
+.card { display: grid; grid-template-columns: 92px minmax(0,1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.date { background: var(--accent); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 8px; text-align: center; gap: 2px; }
+.date .d { font-size: 34px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.date .m { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.date .w { font-size: 12px; opacity: .8; }
+.date .range { font-size: 11px; opacity: .85; margin-top: 4px; }
+.body { padding: 18px 22px 20px; display: grid; gap: 10px; min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; font-weight: 500; border-radius: 8px; padding: 3px 9px; background: var(--surface-2); color: var(--fg); }
+.tag.price-free { color: var(--free); background: var(--accent-soft); font-weight: 700; }
+.tag.price-paid { color: var(--paid); background: color-mix(in srgb, var(--paid) 14%, transparent); font-weight: 700; }
+.tag.price-invite { color: var(--invite); background: color-mix(in srgb, var(--invite) 14%, transparent); font-weight: 700; }
+.tag.price-unknown { color: var(--muted); font-weight: 700; }
+.card h3 { margin: 0; font-size: 20px; line-height: 1.3; text-wrap: balance; }
+.org { color: var(--muted); font-size: 14px; margin: -4px 0 0; }
+.summary { margin: 0; max-width: 70ch; }
+.benefit { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
+.benefit b { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mint); margin-bottom: 2px; }
+.benefit p { margin: 0; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--muted); }
+.foot a { color: var(--accent-strong); font-weight: 700; font-size: 14px; text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+.price-note { font-size: 13px; color: var(--muted); }
+.new-badge { font-size: 10px; font-weight: 900; letter-spacing: .1em; color: #fff; background: #62c734; border-radius: 6px; padding: 2px 6px; vertical-align: 3px; margin-left: 6px; }
+@media (max-width: 560px) {
+  .card { grid-template-columns: 1fr; }
+  .date { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 10px 18px; }
+  .date .d { font-size: 24px; }
+  .body { padding: 16px 18px 18px; }
+}
+
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 18px; padding: 28px; color: var(--muted); text-align: center; margin-top: 24px; }
+
+/* Watchlist + method */
+.section-title { font-size: 26px; margin: 48px 0 6px; }
+.section-sub { color: var(--muted); margin: 0 0 16px; max-width: 65ch; }
+.watch { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.watch li { list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.watch ul, ul.watch { padding: 0; margin: 0; }
+.watch b { display: block; }
+.watch span { color: var(--muted); font-size: 14px; display: block; }
+.watch a { font-size: 14px; font-weight: 700; color: var(--accent-strong); text-decoration: none; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .watch { grid-template-columns: 1fr; } }
+.method { background: var(--surface-2); border-radius: 18px; padding: 22px 24px; margin-top: 40px; display: grid; gap: 8px; }
+.method h2 { margin: 0; font-size: 18px; }
+.method p { margin: 0; color: var(--muted); max-width: 75ch; }
+footer { padding-block: 24px 40px; color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } .card:hover { border-color: var(--accent); } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <span class="brand" aria-label="Асоціація українських банків">
+        <svg width="34" height="38" viewBox="0 0 34 38" fill="none" aria-hidden="true"><path d="M3 36V14C3 7 9 2 17 2s14 5 14 12v22" stroke="#fff" stroke-width="2.4"/><path d="M10 36V17c0-4 3-7 7-7s7 3 7 7v19" stroke="#fff" stroke-width="2.4"/><path d="M1 36h32" stroke="#fff" stroke-width="2.4"/></svg>
+        <span><b>АСОЦІАЦІЯ</b><small>українських банків</small></span>
+      </span>
+      <a class="pill-link" href="https://aub.org.ua" target="_blank" rel="noopener">aub.org.ua</a>
+    </div>
+    <div class="hero-body">
+      <p class="eyebrow">Дайджест подій для керівництва АУБ</p>
+      <h1>Де варто бути найближчі 6 тижнів</h1>
+      <p class="lead">Всеукраїнські форуми, конференції, круглі столи й ділові сніданки, корисні для перших осіб Асоціації. Кожна подія перевірена на сайті організатора. Добірка оновлюється раз на три дні.</p>
+      <dl class="status">
+        <div><dt>Оновлено</dt><dd id="st-updated">—</dd></div>
+        <div><dt>Період</dt><dd id="st-window">—</dd></div>
+        <div><dt>Наступне оновлення</dt><dd id="st-next">—</dd></div>
+      </dl>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="controls" role="group" aria-label="Фільтри">
+    <div class="group" id="f-price"><span>Участь</span></div>
+    <div class="group" id="f-mode"><span>Формат</span></div>
+    <span class="count" id="count"></span>
+  </div>
+  <main id="timeline" aria-live="polite">
+    <div class="empty" id="loading">Завантажуємо добірку подій…</div>
+  </main>
+
+  <section id="watch-section" hidden>
+    <h2 class="section-title">Під наглядом</h2>
+    <p class="section-sub">Події, які можуть бути цікаві, але дату чи деталі організатор ще не підтвердив. Агент перевіряє їх під час кожного оновлення.</p>
+    <ul class="watch" id="watch"></ul>
+  </section>
+
+  <section class="method">
+    <h2>Як складається добірка</h2>
+    <p>Агент переглядає анонси ділових медіа (Forbes Україна, НВ, Економічна правда, Інтерфакс-Україна, Mind, Delo.ua, Liga.net та ін.), бізнес-асоціацій (EBA, AmCham, фінтех-асоціації), регуляторів і організаторів галузевих конференцій. До добірки потрапляють лише події всеукраїнського масштабу в Україні або онлайн на 4–6 тижнів уперед. Дата кожної події звірена зі сторінкою організатора за посиланням у картці.</p>
+    <p>Деталі (ціни, програма, час) організатори можуть змінювати. Перед реєстрацією відкрийте сторінку події.</p>
+  </section>
+  <footer>Прес-центр Асоціації українських банків · внутрішній робочий інструмент</footer>
+</div>
+
+<script>
+(function () {
+  const MONTHS = ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+  const MON_SHORT = ["січ","лют","бер","кві","тра","чер","лип","сер","вер","жов","лис","гру"];
+  const WD = ["нд","пн","вт","ср","чт","пт","сб"];
+  const PRICE_CLASS = { "безкоштовно": "price-free", "платно": "price-paid", "за запрошенням": "price-invite", "не вказано": "price-unknown" };
+  const state = { price: "усі", mode: "усі", data: null };
+
+  const parse = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+  const fmt = (s) => { if (!s) return "—"; const d = parse(s); return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); };
+  const fmtShort = (s) => { const d = parse(s); return d.getDate() + " " + MONTHS[d.getMonth()]; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const safeUrl = (u) => (typeof u === "string" && u.startsWith("https://")) ? u : null;
+  const mondayOf = (d) => { const x = new Date(d); const k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x; };
+
+  function buildFilters(events) {
+    const prices = ["усі", ...["безкоштовно","платно","за запрошенням","не вказано"].filter(p => events.some(e => e.price_type === p))];
+    const modes = ["усі", ...["офлайн","онлайн","гібрид"].filter(m => events.some(e => e.mode === m))];
+    const mk = (host, list, key) => {
+      host.querySelectorAll("button").forEach(b => b.remove());
+      list.forEach(v => {
+        const b = el("button", "chip-btn", v);
+        b.type = "button"; b.id = "f-" + key + "-" + v.replace(/\s+/g, "-");
+        b.setAttribute("aria-pressed", String(state[key] === v));
+        b.addEventListener("click", () => { state[key] = v; try { localStorage.setItem("aub-ev-" + key, v); } catch (e) {} buildFilters(events); render(); });
+        host.appendChild(b);
+      });
+    };
+    mk(document.getElementById("f-price"), prices, "price");
+    mk(document.getElementById("f-mode"), modes, "mode");
+  }
+
+  function card(ev, updated) {
+    const c = el("article", "card");
+    const date = el("div", "date");
+    const d = parse(ev.date_start);
+    date.append(el("span", "d", String(d.getDate())), el("span", "m", MON_SHORT[d.getMonth()]), el("span", "w", WD[d.getDay()] + (ev.time ? " · " + ev.time : "")));
+    if (ev.date_end && ev.date_end !== ev.date_start) date.append(el("span", "range", "до " + fmtShort(ev.date_end)));
+    const body = el("div", "body");
+    const meta = el("div", "meta");
+    meta.append(el("span", "tag " + (PRICE_CLASS[ev.price_type] || "price-unknown"), ev.price_type || "не вказано"));
+    if (ev.format) meta.append(el("span", "tag", ev.format));
+    if (ev.mode) meta.append(el("span", "tag", ev.mode));
+    if (ev.city) meta.append(el("span", "tag", ev.city));
+    const h = el("h3", null, ev.title);
+    if (ev.added_on && updated && ev.added_on === updated) h.append(el("span", "new-badge", "НОВЕ"));
+    body.append(meta, h);
+    if (ev.organizer) body.append(el("p", "org", ev.organizer));
+    if (ev.summary) body.append(el("p", "summary", ev.summary));
+    if (ev.topics && ev.topics.length) { const t = el("div", "meta"); ev.topics.forEach(x => t.append(el("span", "tag", "#" + x))); body.append(t); }
+    if (ev.benefit) { const b = el("div", "benefit"); b.append(el("b", null, "Чим корисно для АУБ"), el("p", null, ev.benefit)); body.append(b); }
+    const foot = el("div", "foot");
+    const left = el("span", "price-note", ev.price_note ? ev.price_note : (ev.confirmed_on ? "Перевірено " + fmt(ev.confirmed_on) : ""));
+    foot.append(left);
+    const u = safeUrl(ev.url);
+    if (u) { const a = el("a", null, "Сторінка події ↗"); a.href = u; a.target = "_blank"; a.rel = "noopener"; foot.append(a); }
+    body.append(foot);
+    c.append(date, body);
+    return c;
+  }
+
+  function render() {
+    const data = state.data; if (!data) return;
+    const main = document.getElementById("timeline");
+    main.replaceChildren();
+    const list = (data.events || [])
+      .filter(e => state.price === "усі" || e.price_type === state.price)
+      .filter(e => state.mode === "усі" || e.mode === state.mode)
+      .sort((a, b) => a.date_start.localeCompare(b.date_start));
+    document.getElementById("count").textContent = list.length + " з " + (data.events || []).length + " подій";
+    if (!list.length) { main.append(el("div", "empty", (data.events || []).length ? "Немає подій за цими фільтрами." : "На цей період підтверджених подій поки немає. Перегляньте розділ «Під наглядом» нижче.")); return; }
+    let curKey = null, cards = null;
+    list.forEach(ev => {
+      const mon = mondayOf(parse(ev.date_start)); const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+      const key = mon.toDateString();
+      if (key !== curKey) {
+        curKey = key;
+        const sec = el("section", "week");
+        sec.append(el("h2", null, "Тиждень " + mon.getDate() + " " + MONTHS[mon.getMonth()] + " – " + sun.getDate() + " " + MONTHS[sun.getMonth()]));
+        cards = el("div", "cards"); sec.append(cards); main.append(sec);
+      }
+      cards.append(card(ev, data.updated));
+    });
+  }
+
+  function renderWatch(items) {
+    const host = document.getElementById("watch"); host.replaceChildren();
+    if (!items || !items.length) return;
+    items.forEach(w => {
+      const li = el("li");
+      li.append(el("b", null, w.title));
+      if (w.note) li.append(el("span", null, w.note));
+      const u = safeUrl(w.url); if (u) { const a = el("a", null, "Джерело ↗"); a.href = u; a.target = "_blank"; a.rel = "noopener"; li.append(a); }
+      host.append(li);
+    });
+    document.getElementById("watch-section").hidden = false;
+  }
+
+  try { state.price = localStorage.getItem("aub-ev-price") || "усі"; state.mode = localStorage.getItem("aub-ev-mode") || "усі"; } catch (e) {}
+
+  fetch("events.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+    state.data = data;
+    document.getElementById("st-updated").textContent = fmt(data.updated);
+    document.getElementById("st-window").textContent = (data.window_start && data.window_end) ? fmtShort(data.window_start) + " – " + fmt(data.window_end) : "—";
+    document.getElementById("st-next").textContent = fmt(data.next_update);
+    const evs = data.events || [];
+    if (!evs.some(e => state.price === "усі" || e.price_type === state.price)) state.price = "усі";
+    if (!evs.some(e => state.mode === "усі" || e.mode === state.mode)) state.mode = "усі";
+    buildFilters(evs); render(); renderWatch(data.watchlist);
+  }).catch(() => {
+    const main = document.getElementById("timeline"); main.replaceChildren(el("div", "empty", "Не вдалося завантажити добірку подій. Оновіть сторінку за хвилину."));
+  });
+})();
+</script>
+</body>
+</html>
